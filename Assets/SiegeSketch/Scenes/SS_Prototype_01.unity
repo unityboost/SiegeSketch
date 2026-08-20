@@ -133,7 +133,7 @@ GameObject:
   - component: {fileID: 23035207}
   - component: {fileID: 23035210}
   - component: {fileID: 23035209}
-  - component: {fileID: 23035208}
+  - component: {fileID: 23035211}
   m_Layer: 0
   m_Name: Soldier_03
   m_TagString: Untagged
@@ -156,21 +156,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &23035208
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 23035206}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &23035209
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -221,6 +206,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 23035206}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &23035211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23035206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &42149973
 GameObject:
   m_ObjectHideFlags: 0
@@ -322,7 +324,7 @@ GameObject:
   - component: {fileID: 57707535}
   - component: {fileID: 57707538}
   - component: {fileID: 57707537}
-  - component: {fileID: 57707536}
+  - component: {fileID: 57707539}
   m_Layer: 0
   m_Name: Soldier_17
   m_TagString: Untagged
@@ -345,21 +347,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &57707536
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 57707534}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &57707537
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -410,6 +397,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 57707534}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &57707539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57707534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
+--- !u!115 &105771452
+MonoScript:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 7
+  m_DefaultReferences: {}
+  m_Icon: {fileID: 0}
+  m_Type: 0
+  m_ExecutionOrder: 0
+  m_ClassName: SquadController
+  m_Namespace: SiegeSketch.Runtime.Squad
+  m_AssemblyName: Assembly-CSharp
 --- !u!1 &180717798
 GameObject:
   m_ObjectHideFlags: 0
@@ -421,7 +440,7 @@ GameObject:
   - component: {fileID: 180717799}
   - component: {fileID: 180717802}
   - component: {fileID: 180717801}
-  - component: {fileID: 180717800}
+  - component: {fileID: 180717803}
   m_Layer: 0
   m_Name: Soldier_02
   m_TagString: Untagged
@@ -444,21 +463,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &180717800
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 180717798}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &180717801
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -509,6 +513,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 180717798}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &180717803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180717798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &251370575
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,7 +646,7 @@ GameObject:
   - component: {fileID: 256438057}
   - component: {fileID: 256438060}
   - component: {fileID: 256438059}
-  - component: {fileID: 256438058}
+  - component: {fileID: 256438061}
   m_Layer: 0
   m_Name: Soldier_07
   m_TagString: Untagged
@@ -648,21 +669,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &256438058
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 256438056}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &256438059
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -713,6 +719,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 256438056}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &256438061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256438056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &372077960
 GameObject:
   m_ObjectHideFlags: 0
@@ -913,6 +936,111 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!1 &406464655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 406464656}
+  - component: {fileID: 406464659}
+  - component: {fileID: 406464658}
+  - component: {fileID: 406464657}
+  m_Layer: 0
+  m_Name: Barrel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &406464656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406464655}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.72, z: -0.6}
+  m_LocalScale: {x: 0.24, y: 0.24, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1272517083}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &406464657
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406464655}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &406464658
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406464655}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &406464659
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406464655}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &460459135
 GameObject:
   m_ObjectHideFlags: 0
@@ -924,7 +1052,7 @@ GameObject:
   - component: {fileID: 460459136}
   - component: {fileID: 460459139}
   - component: {fileID: 460459138}
-  - component: {fileID: 460459137}
+  - component: {fileID: 460459140}
   m_Layer: 0
   m_Name: Soldier_06
   m_TagString: Untagged
@@ -947,21 +1075,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &460459137
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 460459135}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &460459138
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1012,6 +1125,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 460459135}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &460459140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 460459135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &495694780
 GameObject:
   m_ObjectHideFlags: 0
@@ -1438,6 +1568,7 @@ GameObject:
   m_Component:
   - component: {fileID: 681939754}
   - component: {fileID: 681939755}
+  - component: {fileID: 681939756}
   m_Layer: 0
   m_Name: DirectionalLight
   m_TagString: Untagged
@@ -1522,6 +1653,29 @@ Light:
   m_UseViewFrustumForShadowCasterCull: 1
   m_ShadowRadius: 0
   m_ShadowAngle: 0
+--- !u!114 &681939756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681939753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &724941716
 GameObject:
   m_ObjectHideFlags: 0
@@ -1625,7 +1779,7 @@ GameObject:
   - component: {fileID: 726664673}
   - component: {fileID: 726664676}
   - component: {fileID: 726664675}
-  - component: {fileID: 726664674}
+  - component: {fileID: 726664677}
   m_Layer: 0
   m_Name: Soldier_24
   m_TagString: Untagged
@@ -1648,21 +1802,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &726664674
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 726664672}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &726664675
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1713,6 +1852,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 726664672}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &726664677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 726664672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &741816124
 GameObject:
   m_ObjectHideFlags: 0
@@ -1724,7 +1880,7 @@ GameObject:
   - component: {fileID: 741816125}
   - component: {fileID: 741816128}
   - component: {fileID: 741816127}
-  - component: {fileID: 741816126}
+  - component: {fileID: 741816129}
   m_Layer: 0
   m_Name: Soldier_19
   m_TagString: Untagged
@@ -1747,21 +1903,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &741816126
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 741816124}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &741816127
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1812,6 +1953,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 741816124}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &741816129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741816124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &749553116
 GameObject:
   m_ObjectHideFlags: 0
@@ -1823,7 +1981,7 @@ GameObject:
   - component: {fileID: 749553117}
   - component: {fileID: 749553120}
   - component: {fileID: 749553119}
-  - component: {fileID: 749553118}
+  - component: {fileID: 749553121}
   m_Layer: 0
   m_Name: Soldier_05
   m_TagString: Untagged
@@ -1846,21 +2004,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &749553118
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 749553116}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &749553119
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1911,6 +2054,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 749553116}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &749553121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 749553116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &768148712
 GameObject:
   m_ObjectHideFlags: 0
@@ -1922,7 +2082,7 @@ GameObject:
   - component: {fileID: 768148713}
   - component: {fileID: 768148716}
   - component: {fileID: 768148715}
-  - component: {fileID: 768148714}
+  - component: {fileID: 768148717}
   m_Layer: 0
   m_Name: Soldier_08
   m_TagString: Untagged
@@ -1945,21 +2105,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &768148714
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 768148712}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &768148715
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2010,6 +2155,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 768148712}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &768148717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768148712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &777636337
 GameObject:
   m_ObjectHideFlags: 0
@@ -2021,7 +2183,7 @@ GameObject:
   - component: {fileID: 777636338}
   - component: {fileID: 777636341}
   - component: {fileID: 777636340}
-  - component: {fileID: 777636339}
+  - component: {fileID: 777636342}
   m_Layer: 0
   m_Name: Soldier_12
   m_TagString: Untagged
@@ -2044,21 +2206,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &777636339
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 777636337}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &777636340
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2109,6 +2256,130 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 777636337}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &777636342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777636337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
+--- !u!1 &798610071
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 798610072}
+  - component: {fileID: 798610075}
+  - component: {fileID: 798610074}
+  - component: {fileID: 798610073}
+  m_Layer: 0
+  m_Name: Base
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &798610072
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 798610071}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.3, z: 0}
+  m_LocalScale: {x: 0.85, y: 0.3, z: 0.85}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1272517083}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &798610073
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 798610071}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!136 &798610074
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 798610071}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &798610075
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 798610071}
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &848270688
 GameObject:
   m_ObjectHideFlags: 0
@@ -2118,6 +2389,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 848270689}
+  - component: {fileID: 848270691}
   - component: {fileID: 848270690}
   m_Layer: 0
   m_Name: Squad
@@ -2174,7 +2446,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 848270688}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e6027d27b92393a4383ba68c612958d1, type: 3}
+  m_Script: {fileID: 11500000, guid: f6ed44915006226468ee27de342180c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  squadController: {fileID: 848270691}
+  logAttacks: 0
+--- !u!114 &848270691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 848270688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 105771452}
   m_Name: 
   m_EditorClassIdentifier: 
   sessionManager: {fileID: 2133753966}
@@ -2205,8 +2491,21 @@ MonoBehaviour:
   - {fileID: 891201484}
   - {fileID: 726664673}
   moveSpeed: 3.5
-  formationSpacing: 0.55
-  waypointReachDistance: 0.08
+  formationSpacing: 0.48
+  formationColumns: 5
+  tangentSmoothingDistance: 0.65
+  minimumCurveWidthScale: 0.72
+  curveCompressionStrength: 1
+  obstacleLookAheadDistance: 1.25
+  obstacleProbeStep: 0.12
+  obstacleProbeRadius: 0.24
+  obstacleStopDistance: 0.38
+  obstacleProbeHeight: 0.42
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  rotationSharpness: 16
+  positionSharpness: 22
 --- !u!1 &891201483
 GameObject:
   m_ObjectHideFlags: 0
@@ -2218,7 +2517,7 @@ GameObject:
   - component: {fileID: 891201484}
   - component: {fileID: 891201487}
   - component: {fileID: 891201486}
-  - component: {fileID: 891201485}
+  - component: {fileID: 891201488}
   m_Layer: 0
   m_Name: Soldier_23
   m_TagString: Untagged
@@ -2241,21 +2540,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &891201485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 891201483}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &891201486
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2306,6 +2590,128 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 891201483}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &891201488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891201483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
+--- !u!1 &971105371
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 971105372}
+  - component: {fileID: 971105375}
+  - component: {fileID: 971105374}
+  - component: {fileID: 971105373}
+  m_Layer: 0
+  m_Name: Turret
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &971105372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971105371}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.72, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.42, z: 0.7}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1272517083}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &971105373
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971105371}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &971105374
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971105371}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &971105375
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971105371}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &973154316
 GameObject:
   m_ObjectHideFlags: 0
@@ -2317,7 +2723,7 @@ GameObject:
   - component: {fileID: 973154317}
   - component: {fileID: 973154320}
   - component: {fileID: 973154319}
-  - component: {fileID: 973154318}
+  - component: {fileID: 973154321}
   m_Layer: 0
   m_Name: Soldier_13
   m_TagString: Untagged
@@ -2340,21 +2746,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &973154318
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 973154316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &973154319
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2405,6 +2796,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 973154316}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &973154321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973154316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1033294668
 GameObject:
   m_ObjectHideFlags: 0
@@ -2416,7 +2824,7 @@ GameObject:
   - component: {fileID: 1033294669}
   - component: {fileID: 1033294672}
   - component: {fileID: 1033294671}
-  - component: {fileID: 1033294670}
+  - component: {fileID: 1033294673}
   m_Layer: 0
   m_Name: Soldier_14
   m_TagString: Untagged
@@ -2439,21 +2847,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1033294670
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1033294668}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1033294671
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2504,6 +2897,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1033294668}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1033294673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033294668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1162068343
 GameObject:
   m_ObjectHideFlags: 0
@@ -2515,7 +2925,7 @@ GameObject:
   - component: {fileID: 1162068344}
   - component: {fileID: 1162068347}
   - component: {fileID: 1162068346}
-  - component: {fileID: 1162068345}
+  - component: {fileID: 1162068348}
   m_Layer: 0
   m_Name: Soldier_15
   m_TagString: Untagged
@@ -2538,21 +2948,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1162068345
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1162068343}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1162068346
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2603,6 +2998,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1162068343}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1162068348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1162068343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1199806343
 GameObject:
   m_ObjectHideFlags: 0
@@ -2614,7 +3026,7 @@ GameObject:
   - component: {fileID: 1199806344}
   - component: {fileID: 1199806347}
   - component: {fileID: 1199806346}
-  - component: {fileID: 1199806345}
+  - component: {fileID: 1199806348}
   m_Layer: 0
   m_Name: Soldier_21
   m_TagString: Untagged
@@ -2637,21 +3049,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1199806345
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1199806343}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1199806346
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2702,6 +3099,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1199806343}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1199806348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1199806343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1212181306
 GameObject:
   m_ObjectHideFlags: 0
@@ -2796,7 +3210,7 @@ GameObject:
   - component: {fileID: 1227291366}
   - component: {fileID: 1227291369}
   - component: {fileID: 1227291368}
-  - component: {fileID: 1227291367}
+  - component: {fileID: 1227291370}
   m_Layer: 0
   m_Name: Soldier_04
   m_TagString: Untagged
@@ -2819,21 +3233,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1227291367
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1227291365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1227291368
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2884,6 +3283,78 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1227291365}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1227291370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227291365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
+--- !u!1 &1272517082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1272517083}
+  - component: {fileID: 1272517084}
+  m_Layer: 0
+  m_Name: CannonDefense
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1272517083
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1272517082}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 2.65, y: 0, z: 3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 798610072}
+  - {fileID: 971105372}
+  - {fileID: 406464656}
+  m_Father: {fileID: 1644092014}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1272517084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1272517082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fea625cd5e5d1b4d9aca08dd58d1174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  squadRoot: {fileID: 848270689}
+  sessionManager: {fileID: 2133753966}
+  acquisitionRange: 4.5
+  retainRange: 5.25
+  damage: 35
+  fireCooldown: 1.3
+  logTargetChanges: 1
+  logShots: 1
 --- !u!1 &1283502023
 GameObject:
   m_ObjectHideFlags: 0
@@ -2895,7 +3366,7 @@ GameObject:
   - component: {fileID: 1283502024}
   - component: {fileID: 1283502027}
   - component: {fileID: 1283502026}
-  - component: {fileID: 1283502025}
+  - component: {fileID: 1283502028}
   m_Layer: 0
   m_Name: Soldier_01
   m_TagString: Untagged
@@ -2918,21 +3389,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1283502025
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1283502023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1283502026
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2983,6 +3439,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1283502023}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1283502028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283502023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1304386287
 GameObject:
   m_ObjectHideFlags: 0
@@ -2994,7 +3467,7 @@ GameObject:
   - component: {fileID: 1304386288}
   - component: {fileID: 1304386291}
   - component: {fileID: 1304386290}
-  - component: {fileID: 1304386289}
+  - component: {fileID: 1304386292}
   m_Layer: 0
   m_Name: Soldier_09
   m_TagString: Untagged
@@ -3017,21 +3490,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1304386289
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1304386287}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1304386290
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3082,6 +3540,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1304386287}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1304386292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304386287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1347981975
 GameObject:
   m_ObjectHideFlags: 0
@@ -3093,7 +3568,7 @@ GameObject:
   - component: {fileID: 1347981976}
   - component: {fileID: 1347981979}
   - component: {fileID: 1347981978}
-  - component: {fileID: 1347981977}
+  - component: {fileID: 1347981980}
   m_Layer: 0
   m_Name: Soldier_16
   m_TagString: Untagged
@@ -3116,21 +3591,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1347981977
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1347981975}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1347981978
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3181,6 +3641,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1347981975}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1347981980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1347981975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1351235676
 GameObject:
   m_ObjectHideFlags: 0
@@ -3343,7 +3820,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 54
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3422,7 +3899,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 42
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3482,7 +3959,7 @@ GameObject:
   - component: {fileID: 1486096181}
   - component: {fileID: 1486096184}
   - component: {fileID: 1486096183}
-  - component: {fileID: 1486096182}
+  - component: {fileID: 1486096185}
   m_Layer: 0
   m_Name: Soldier_18
   m_TagString: Untagged
@@ -3505,21 +3982,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1486096182
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486096180}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1486096183
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3570,6 +4032,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1486096180}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1486096185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486096180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1644092013
 GameObject:
   m_ObjectHideFlags: 0
@@ -3603,6 +4082,7 @@ Transform:
   - {fileID: 1860458605}
   - {fileID: 1977201988}
   - {fileID: 585836122}
+  - {fileID: 1272517083}
   m_Father: {fileID: 1791142129}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1693769309
@@ -3732,7 +4212,7 @@ GameObject:
   - component: {fileID: 1826092435}
   - component: {fileID: 1826092438}
   - component: {fileID: 1826092437}
-  - component: {fileID: 1826092436}
+  - component: {fileID: 1826092439}
   m_Layer: 0
   m_Name: Soldier_20
   m_TagString: Untagged
@@ -3755,21 +4235,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1826092436
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1826092434}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1826092437
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3820,6 +4285,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826092434}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1826092439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1826092434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1853893968
 GameObject:
   m_ObjectHideFlags: 0
@@ -3946,7 +4428,7 @@ GameObject:
   - component: {fileID: 1950352109}
   - component: {fileID: 1950352112}
   - component: {fileID: 1950352111}
-  - component: {fileID: 1950352110}
+  - component: {fileID: 1950352113}
   m_Layer: 0
   m_Name: Soldier_22
   m_TagString: Untagged
@@ -3969,21 +4451,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1950352110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1950352108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1950352111
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4034,6 +4501,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1950352108}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1950352113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950352108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1976233268
 GameObject:
   m_ObjectHideFlags: 0
@@ -4045,7 +4529,7 @@ GameObject:
   - component: {fileID: 1976233269}
   - component: {fileID: 1976233272}
   - component: {fileID: 1976233271}
-  - component: {fileID: 1976233270}
+  - component: {fileID: 1976233273}
   m_Layer: 0
   m_Name: Soldier_11
   m_TagString: Untagged
@@ -4068,21 +4552,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1976233270
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1976233268}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &1976233271
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4133,6 +4602,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1976233268}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1976233273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1976233268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &1977201987
 GameObject:
   m_ObjectHideFlags: 0
@@ -4379,7 +4865,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 42
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4406,7 +4892,7 @@ GameObject:
   - component: {fileID: 2127387763}
   - component: {fileID: 2127387766}
   - component: {fileID: 2127387765}
-  - component: {fileID: 2127387764}
+  - component: {fileID: 2127387767}
   m_Layer: 0
   m_Name: Soldier_10
   m_TagString: Untagged
@@ -4429,21 +4915,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 848270689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2127387764
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2127387762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attackDamage: 20
-  attackInterval: 0.5
-  attackRange: 0.65
 --- !u!23 &2127387765
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4494,6 +4965,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2127387762}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2127387767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2127387762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f94940ac7bcbc244b0e92a39e1cc878, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  currentHealth: 100
+  attackDamage: 20
+  attackInterval: 0.5
+  attackRange: 0.65
 --- !u!1 &2133753965
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,16 +7,18 @@ using UnityEngine;
 namespace SiegeSketch.Runtime.Squad
 {
     /// <summary>
-    /// P0-B squad movement.
+    /// P0-B squad locomotion V5.2 - Rotation Stability.
     ///
-    /// The whole squad advances on the exact polyline drawn by the player.
-    /// Soldiers are distributed as a compact ribbon around that path.
+    /// Stable formation driven by one centered anchor.
+    /// - Soldier slots are fixed.
+    /// - The formation NEVER rotates while blocked/stationary.
+    /// - Rotation resumes only while the anchor is actually advancing.
+    /// - Rotation uses a hard angular-speed limit + small dead zone.
+    /// - Obstacle probing can stop forward movement but never pull the squad backward.
+    /// - Dead soldiers leave holes; survivors are never reassigned.
     ///
-    /// This version adds one new behavior only:
-    /// if the drawn route crosses a DestructibleWall, the squad stops in front of it.
-    ///
-    /// No attack is performed yet.
-    /// No NavMesh, no danger avoidance, no automatic route correction.
+    /// Agency rule:
+    /// no NavMesh, no danger avoidance, no automatic route correction.
     /// </summary>
     public sealed class SquadController : MonoBehaviour
     {
@@ -30,64 +32,71 @@ namespace SiegeSketch.Runtime.Squad
         [SerializeField, Min(0.1f)] private float formationSpacing = 0.48f;
         [SerializeField, Min(2)] private int formationColumns = 5;
 
-        [Header("Path Following")]
-        [Tooltip("Distance sampled before/after a soldier to smooth the local path direction.")]
-        [SerializeField, Min(0.05f)] private float tangentSmoothingDistance = 0.65f;
+        [Header("Formation Anchor")]
+        [Tooltip("Distance used to smooth the intended path heading.")]
+        [SerializeField, Min(0.05f)] private float tangentSmoothingDistance = 1.0f;
 
-        [Tooltip("Reduces lateral formation width in sharp bends to keep the squad compact.")]
-        [SerializeField, Range(0.45f, 1f)] private float minimumCurveWidthScale = 0.72f;
+        [Tooltip("Maximum angular speed of the whole formation while moving.")]
+        [SerializeField, Range(10f, 180f)] private float maxTurnSpeedDegrees = 55f;
 
-        [Tooltip("How strongly curve compression reacts to a bend.")]
-        [SerializeField, Range(0.1f, 2f)] private float curveCompressionStrength = 1.0f;
+        [Tooltip("Tiny heading changes below this value are ignored to prevent visual twitching.")]
+        [SerializeField, Range(0f, 10f)] private float rotationDeadZoneDegrees = 2.0f;
+
+        [Tooltip("Minimum real anchor movement required before rotation is allowed.")]
+        [SerializeField, Min(0.0001f)] private float movementThreshold = 0.0025f;
 
         [Header("Obstacle Blocking")]
-        [Tooltip("How far ahead of the squad front we inspect the drawn route for walls.")]
         [SerializeField, Min(0.1f)] private float obstacleLookAheadDistance = 1.25f;
-
-        [Tooltip("Sampling step used while checking the drawn route for a wall.")]
         [SerializeField, Min(0.03f)] private float obstacleProbeStep = 0.12f;
-
-        [Tooltip("Radius around the center of the route used to detect a wall.")]
         [SerializeField, Min(0.03f)] private float obstacleProbeRadius = 0.24f;
-
-        [Tooltip("Extra distance kept between the squad front and the first detected point inside the wall.")]
         [SerializeField, Min(0f)] private float obstacleStopDistance = 0.38f;
-
-        [Tooltip("Vertical height of the wall probe above the ground plane.")]
         [SerializeField, Min(0f)] private float obstacleProbeHeight = 0.42f;
-
         [SerializeField] private LayerMask obstacleMask = ~0;
-
-        [Header("Motion")]
-        [SerializeField, Min(0.1f)] private float rotationSharpness = 16f;
-        [SerializeField, Min(0.1f)] private float positionSharpness = 22f;
 
         private readonly List<Vector3> activePath = new List<Vector3>();
         private readonly List<float> cumulativeDistances = new List<float>();
         private readonly List<FormationSlot> formationSlots = new List<FormationSlot>();
 
+        private readonly List<Vector3> initialSoldierLocalPositions = new List<Vector3>();
+        private readonly List<Quaternion> initialSoldierLocalRotations = new List<Quaternion>();
+
         private bool raidRunning;
-        private float squadFrontDistance;
+        private float formationCenterDistance;
         private float totalPathLength;
-        private float maximumBackOffset;
+        private float formationFrontExtent;
+        private float formationRearExtent;
+
         private DestructibleWall blockingWall;
+
+        private Vector3 initialRootPosition;
+        private Quaternion initialRootRotation;
+        private bool initialStateCaptured;
+
+        private Vector3 previousAnchorPosition;
+        private bool previousAnchorPositionValid;
 
         public int SoldierCount => soldiers.Count;
         public bool RaidRunning => raidRunning;
-        public float SquadFrontDistance => squadFrontDistance;
+
+        // Kept for compatibility with existing debug/tools.
+        public float SquadFrontDistance =>
+            formationCenterDistance + formationFrontExtent;
+
         public float TotalPathLength => totalPathLength;
         public bool IsBlocked => blockingWall != null && !blockingWall.IsDestroyed;
         public DestructibleWall BlockingWall => IsBlocked ? blockingWall : null;
 
         private struct FormationSlot
         {
-            public float lateralOffset;
-            public float backOffset;
+            public Vector3 localPosition;
+            public Quaternion localRotation;
 
-            public FormationSlot(float lateralOffset, float backOffset)
+            public FormationSlot(
+                Vector3 localPosition,
+                Quaternion localRotation)
             {
-                this.lateralOffset = lateralOffset;
-                this.backOffset = backOffset;
+                this.localPosition = localPosition;
+                this.localRotation = localRotation;
             }
         }
 
@@ -98,7 +107,8 @@ namespace SiegeSketch.Runtime.Squad
                 CollectSoldiersFromChildren();
             }
 
-            RebuildFormationSlots();
+            CaptureInitialState();
+            BuildCenteredFormationSlotsFromCurrentLayout();
         }
 
         private void OnEnable()
@@ -110,6 +120,7 @@ namespace SiegeSketch.Runtime.Squad
 
             sessionManager.RaidStarted += HandleRaidStarted;
             sessionManager.RaidReset += HandleRaidReset;
+            sessionManager.RaidFinished += HandleRaidFinished;
         }
 
         private void OnDisable()
@@ -121,52 +132,85 @@ namespace SiegeSketch.Runtime.Squad
 
             sessionManager.RaidStarted -= HandleRaidStarted;
             sessionManager.RaidReset -= HandleRaidReset;
+            sessionManager.RaidFinished -= HandleRaidFinished;
         }
 
         private void Update()
         {
-            if (!raidRunning || activePath.Count < 2 || totalPathLength <= 0f)
+            if (!raidRunning ||
+                activePath.Count < 2 ||
+                totalPathLength <= 0f)
             {
                 return;
             }
 
-            if (TryFindWallAhead(out DestructibleWall wall, out float wallPathDistance))
+            if (sessionManager != null &&
+                sessionManager.CurrentState != RaidSessionManager.RaidState.Raid)
+            {
+                raidRunning = false;
+                blockingWall = null;
+                return;
+            }
+
+            float oldCenterDistance = formationCenterDistance;
+
+            if (TryFindWallAhead(
+                    out DestructibleWall wall,
+                    out float wallPathDistance))
             {
                 blockingWall = wall;
 
-                float stopFrontDistance =
-                    Mathf.Max(0f, wallPathDistance - obstacleStopDistance);
+                float desiredCenterStop =
+                    wallPathDistance
+                    - obstacleStopDistance
+                    - formationFrontExtent;
 
-                // IMPORTANT:
-                // Detecting a wall in the look-ahead zone must NOT freeze the squad
-                // immediately. The squad keeps moving until it reaches the intended
-                // attack position in front of the wall.
-                if (squadFrontDistance < stopFrontDistance)
+                // Wall detection may stop us, but can NEVER pull us backward.
+                if (desiredCenterStop > formationCenterDistance)
                 {
-                    squadFrontDistance = Mathf.MoveTowards(
-                        squadFrontDistance,
-                        stopFrontDistance,
-                        moveSpeed * Time.deltaTime);
-                }
-                else
-                {
-                    squadFrontDistance = stopFrontDistance;
+                    formationCenterDistance =
+                        Mathf.MoveTowards(
+                            formationCenterDistance,
+                            desiredCenterStop,
+                            moveSpeed * Time.deltaTime);
                 }
 
-                UpdateSoldierFormation(false);
+                bool actuallyMovedForward =
+                    formationCenterDistance >
+                    oldCenterDistance + 0.00001f;
+
+                // While fully blocked/stationary:
+                // translate to the current path point but FREEZE heading.
+                UpdateFormationAnchor(
+                    allowRotation: actuallyMovedForward,
+                    snapRotation: false);
+
                 return;
             }
 
             blockingWall = null;
 
-            squadFrontDistance += moveSpeed * Time.deltaTime;
+            float maxCenterDistance =
+                Mathf.Max(
+                    -formationFrontExtent,
+                    totalPathLength - formationFrontExtent);
 
-            UpdateSoldierFormation(false);
+            formationCenterDistance =
+                Mathf.MoveTowards(
+                    formationCenterDistance,
+                    maxCenterDistance,
+                    moveSpeed * Time.deltaTime);
 
-            if (squadFrontDistance >= totalPathLength + maximumBackOffset)
+            bool movedForward =
+                formationCenterDistance >
+                oldCenterDistance + 0.00001f;
+
+            UpdateFormationAnchor(
+                allowRotation: movedForward,
+                snapRotation: false);
+
+            if (formationCenterDistance >= maxCenterDistance)
             {
-                squadFrontDistance = totalPathLength + maximumBackOffset;
-                UpdateSoldierFormation(false);
                 raidRunning = false;
             }
         }
@@ -179,23 +223,119 @@ namespace SiegeSketch.Runtime.Squad
             {
                 Transform child = transform.GetChild(i);
 
-                if (child.gameObject.activeInHierarchy)
+                if (child.GetComponent<SoldierAgent>() != null)
                 {
                     soldiers.Add(child);
                 }
             }
+        }
 
-            RebuildFormationSlots();
+        private void CaptureInitialState()
+        {
+            initialRootPosition = transform.position;
+            initialRootRotation = transform.rotation;
+
+            initialSoldierLocalPositions.Clear();
+            initialSoldierLocalRotations.Clear();
+
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                Transform soldier = soldiers[i];
+
+                if (soldier == null)
+                {
+                    initialSoldierLocalPositions.Add(Vector3.zero);
+                    initialSoldierLocalRotations.Add(Quaternion.identity);
+                    continue;
+                }
+
+                initialSoldierLocalPositions.Add(soldier.localPosition);
+                initialSoldierLocalRotations.Add(soldier.localRotation);
+            }
+
+            initialStateCaptured = true;
+        }
+
+        /// <summary>
+        /// Uses the existing scene layout as the formation definition.
+        /// No grid is regenerated at raid start, so there is no formation snap.
+        /// </summary>
+        private void BuildCenteredFormationSlotsFromCurrentLayout()
+        {
+            formationSlots.Clear();
+            formationFrontExtent = 0f;
+            formationRearExtent = 0f;
+
+            if (soldiers.Count == 0)
+            {
+                return;
+            }
+
+            float minZ = float.PositiveInfinity;
+            float maxZ = float.NegativeInfinity;
+
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                Transform soldier = soldiers[i];
+
+                if (soldier == null)
+                {
+                    continue;
+                }
+
+                float z = soldier.localPosition.z;
+                minZ = Mathf.Min(minZ, z);
+                maxZ = Mathf.Max(maxZ, z);
+            }
+
+            if (float.IsInfinity(minZ) || float.IsInfinity(maxZ))
+            {
+                return;
+            }
+
+            float centerZ = (minZ + maxZ) * 0.5f;
+
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                Transform soldier = soldiers[i];
+
+                if (soldier == null)
+                {
+                    formationSlots.Add(
+                        new FormationSlot(
+                            Vector3.zero,
+                            Quaternion.identity));
+                    continue;
+                }
+
+                Vector3 slotPosition = soldier.localPosition;
+                slotPosition.z -= centerZ;
+
+                formationFrontExtent =
+                    Mathf.Max(
+                        formationFrontExtent,
+                        slotPosition.z);
+
+                formationRearExtent =
+                    Mathf.Max(
+                        formationRearExtent,
+                        -slotPosition.z);
+
+                formationSlots.Add(
+                    new FormationSlot(
+                        slotPosition,
+                        soldier.localRotation));
+            }
         }
 
         private void HandleRaidStarted()
         {
-            if (pathDrawer == null || !pathDrawer.PathData.HasPath)
+            if (pathDrawer == null ||
+                !pathDrawer.PathData.HasPath)
             {
                 Debug.LogWarning(
                     "[Siege Sketch] Squad cannot start: no valid raid path.",
                     this);
-
                 return;
             }
 
@@ -206,30 +346,108 @@ namespace SiegeSketch.Runtime.Squad
                 Debug.LogWarning(
                     "[Siege Sketch] Squad cannot start: path needs at least two points.",
                     this);
-
                 return;
             }
 
             BuildDistanceTable();
-            RebuildFormationSlots();
 
-            squadFrontDistance = 0f;
+            formationCenterDistance = -formationFrontExtent;
             blockingWall = null;
             raidRunning = true;
 
-            UpdateSoldierFormation(true);
+            ApplyFixedFormationSlots();
+
+            previousAnchorPositionValid = false;
+
+            UpdateFormationAnchor(
+                allowRotation: true,
+                snapRotation: true);
         }
 
         private void HandleRaidReset()
         {
             raidRunning = false;
-            squadFrontDistance = 0f;
+            formationCenterDistance = 0f;
             totalPathLength = 0f;
-            maximumBackOffset = 0f;
             blockingWall = null;
+            previousAnchorPositionValid = false;
 
             activePath.Clear();
             cumulativeDistances.Clear();
+
+            RestoreInitialState();
+        }
+
+        private void HandleRaidFinished(bool victory)
+        {
+            raidRunning = false;
+            blockingWall = null;
+            previousAnchorPositionValid = false;
+        }
+
+        private void RestoreInitialState()
+        {
+            if (!initialStateCaptured)
+            {
+                return;
+            }
+
+            transform.position = initialRootPosition;
+            transform.rotation = initialRootRotation;
+
+            int count =
+                Mathf.Min(
+                    soldiers.Count,
+                    initialSoldierLocalPositions.Count);
+
+            for (int i = 0; i < count; i++)
+            {
+                Transform soldier = soldiers[i];
+
+                if (soldier == null)
+                {
+                    continue;
+                }
+
+                SoldierAgent agent =
+                    soldier.GetComponent<SoldierAgent>();
+
+                if (agent != null)
+                {
+                    agent.ResetCombat();
+                }
+
+                soldier.localPosition =
+                    initialSoldierLocalPositions[i];
+
+                soldier.localRotation =
+                    initialSoldierLocalRotations[i];
+            }
+
+            BuildCenteredFormationSlotsFromCurrentLayout();
+        }
+
+        private void ApplyFixedFormationSlots()
+        {
+            int count =
+                Mathf.Min(
+                    soldiers.Count,
+                    formationSlots.Count);
+
+            for (int i = 0; i < count; i++)
+            {
+                Transform soldier = soldiers[i];
+
+                if (soldier == null)
+                {
+                    continue;
+                }
+
+                FormationSlot slot = formationSlots[i];
+
+                soldier.localPosition = slot.localPosition;
+                soldier.localRotation = slot.localRotation;
+            }
         }
 
         private void CopyActivePath()
@@ -251,46 +469,12 @@ namespace SiegeSketch.Runtime.Squad
 
             for (int i = 1; i < activePath.Count; i++)
             {
-                totalPathLength += Vector3.Distance(
-                    activePath[i - 1],
-                    activePath[i]);
+                totalPathLength +=
+                    Vector3.Distance(
+                        activePath[i - 1],
+                        activePath[i]);
 
                 cumulativeDistances.Add(totalPathLength);
-            }
-        }
-
-        private void RebuildFormationSlots()
-        {
-            formationSlots.Clear();
-            maximumBackOffset = 0f;
-
-            formationColumns = Mathf.Max(2, formationColumns);
-
-            int soldierIndex = 0;
-            int row = 0;
-
-            while (soldierIndex < soldiers.Count)
-            {
-                int remaining = soldiers.Count - soldierIndex;
-                int soldiersInRow = Mathf.Min(formationColumns, remaining);
-
-                float backOffset = row * formationSpacing;
-                maximumBackOffset = Mathf.Max(maximumBackOffset, backOffset);
-
-                for (int column = 0; column < soldiersInRow; column++)
-                {
-                    float centeredColumn =
-                        column - (soldiersInRow - 1) * 0.5f;
-
-                    formationSlots.Add(
-                        new FormationSlot(
-                            centeredColumn * formationSpacing,
-                            backOffset));
-
-                    soldierIndex++;
-                }
-
-                row++;
             }
         }
 
@@ -301,10 +485,16 @@ namespace SiegeSketch.Runtime.Squad
             foundWall = null;
             wallPathDistance = 0f;
 
-            float startDistance = Mathf.Max(0f, squadFrontDistance);
-            float endDistance = Mathf.Min(
-                totalPathLength,
-                squadFrontDistance + obstacleLookAheadDistance);
+            float frontDistance =
+                formationCenterDistance + formationFrontExtent;
+
+            float startDistance =
+                Mathf.Max(0f, frontDistance);
+
+            float endDistance =
+                Mathf.Min(
+                    totalPathLength,
+                    startDistance + obstacleLookAheadDistance);
 
             for (float distance = startDistance;
                  distance <= endDistance;
@@ -315,18 +505,21 @@ namespace SiegeSketch.Runtime.Squad
                     out Vector3 pathPoint);
 
                 Vector3 probePosition =
-                    pathPoint + Vector3.up * obstacleProbeHeight;
+                    pathPoint
+                    + Vector3.up * obstacleProbeHeight;
 
-                Collider[] hits = Physics.OverlapSphere(
-                    probePosition,
-                    obstacleProbeRadius,
-                    obstacleMask,
-                    QueryTriggerInteraction.Ignore);
+                Collider[] hits =
+                    Physics.OverlapSphere(
+                        probePosition,
+                        obstacleProbeRadius,
+                        obstacleMask,
+                        QueryTriggerInteraction.Ignore);
 
                 for (int i = 0; i < hits.Length; i++)
                 {
                     DestructibleWall wall =
-                        hits[i].GetComponentInParent<DestructibleWall>();
+                        hits[i]
+                            .GetComponentInParent<DestructibleWall>();
 
                     if (wall == null || wall.IsDestroyed)
                     {
@@ -342,115 +535,80 @@ namespace SiegeSketch.Runtime.Squad
             return false;
         }
 
-        private void UpdateSoldierFormation(bool snap)
+        private void UpdateFormationAnchor(
+            bool allowRotation,
+            bool snapRotation)
         {
-            int count = Mathf.Min(
-                soldiers.Count,
-                formationSlots.Count);
+            SamplePathPosition(
+                formationCenterDistance,
+                out Vector3 centerPosition);
 
-            for (int i = 0; i < count; i++)
+            transform.position = centerPosition;
+
+            bool physicallyMoved = true;
+
+            if (previousAnchorPositionValid)
             {
-                Transform soldier = soldiers[i];
+                Vector3 delta =
+                    centerPosition - previousAnchorPosition;
 
-                if (soldier == null)
-                {
-                    continue;
-                }
+                delta.y = 0f;
 
-                FormationSlot slot = formationSlots[i];
-
-                float soldierDistance =
-                    squadFrontDistance - slot.backOffset;
-
-                SamplePathPosition(
-                    soldierDistance,
-                    out Vector3 centerPoint);
-
-                Vector3 tangent =
-                    SampleSmoothedTangent(soldierDistance);
-
-                float curveWidthScale =
-                    CalculateCurveWidthScale(soldierDistance);
-
-                Vector3 right =
-                    Vector3.Cross(Vector3.up, tangent).normalized;
-
-                Vector3 targetPosition =
-                    centerPoint
-                    + right * slot.lateralOffset * curveWidthScale;
-
-                targetPosition.y = soldier.position.y;
-
-                if (snap)
-                {
-                    soldier.position = targetPosition;
-                }
-                else
-                {
-                    float positionT =
-                        1f - Mathf.Exp(
-                            -positionSharpness * Time.deltaTime);
-
-                    soldier.position =
-                        Vector3.Lerp(
-                            soldier.position,
-                            targetPosition,
-                            positionT);
-                }
-
-                tangent.y = 0f;
-
-                if (tangent.sqrMagnitude > 0.0001f)
-                {
-                    Quaternion targetRotation =
-                        Quaternion.LookRotation(
-                            tangent.normalized,
-                            Vector3.up);
-
-                    if (snap)
-                    {
-                        soldier.rotation = targetRotation;
-                    }
-                    else
-                    {
-                        float rotationT =
-                            1f - Mathf.Exp(
-                                -rotationSharpness * Time.deltaTime);
-
-                        soldier.rotation =
-                            Quaternion.Slerp(
-                                soldier.rotation,
-                                targetRotation,
-                                rotationT);
-                    }
-                }
+                physicallyMoved =
+                    delta.sqrMagnitude >=
+                    movementThreshold * movementThreshold;
             }
-        }
 
-        private float CalculateCurveWidthScale(float distance)
-        {
-            float sample = tangentSmoothingDistance;
+            previousAnchorPosition = centerPosition;
+            previousAnchorPositionValid = true;
 
-            Vector3 before =
-                SampleRawTangent(distance - sample);
+            // Key V5.2 rule:
+            // never rotate the formation if the anchor did not actually move.
+            if (!allowRotation || !physicallyMoved)
+            {
+                return;
+            }
 
-            Vector3 after =
-                SampleRawTangent(distance + sample);
+            Vector3 tangent =
+                SampleSmoothedTangent(
+                    formationCenterDistance);
+
+            tangent.y = 0f;
+
+            if (tangent.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            Quaternion targetRotation =
+                Quaternion.LookRotation(
+                    tangent.normalized,
+                    Vector3.up);
+
+            if (snapRotation)
+            {
+                transform.rotation = targetRotation;
+                return;
+            }
 
             float angle =
-                Vector3.Angle(before, after);
+                Quaternion.Angle(
+                    transform.rotation,
+                    targetRotation);
 
-            float bend01 =
-                Mathf.Clamp01(angle / 90f);
+            if (angle <= rotationDeadZoneDegrees)
+            {
+                return;
+            }
 
-            float compression =
-                Mathf.Clamp01(
-                    bend01 * curveCompressionStrength);
-
-            return Mathf.Lerp(
-                1f,
-                minimumCurveWidthScale,
-                compression);
+            // Hard turn-rate cap:
+            // no Slerp percentage-based "catch up" and therefore no sudden
+            // large pivot after a wall releases.
+            transform.rotation =
+                Quaternion.RotateTowards(
+                    transform.rotation,
+                    targetRotation,
+                    maxTurnSpeedDegrees * Time.deltaTime);
         }
 
         private Vector3 SampleSmoothedTangent(float distance)
@@ -493,16 +651,16 @@ namespace SiegeSketch.Runtime.Squad
             if (distance >= totalPathLength)
             {
                 return FlattenedDirection(
-                    activePath[activePath.Count - 1] -
-                    activePath[activePath.Count - 2]);
+                    activePath[activePath.Count - 1]
+                    - activePath[activePath.Count - 2]);
             }
 
             int segmentIndex =
                 FindSegmentIndex(distance);
 
             return FlattenedDirection(
-                activePath[segmentIndex + 1] -
-                activePath[segmentIndex]);
+                activePath[segmentIndex + 1]
+                - activePath[segmentIndex]);
         }
 
         private void SamplePathPosition(
@@ -518,7 +676,6 @@ namespace SiegeSketch.Runtime.Squad
                 position =
                     activePath[0]
                     + firstDirection * distance;
-
                 return;
             }
 
@@ -526,7 +683,6 @@ namespace SiegeSketch.Runtime.Squad
             {
                 position =
                     activePath[activePath.Count - 1];
-
                 return;
             }
 
@@ -542,9 +698,11 @@ namespace SiegeSketch.Runtime.Squad
             float segmentLength =
                 segmentEndDistance - segmentStartDistance;
 
-            float t = segmentLength > Mathf.Epsilon
-                ? (distance - segmentStartDistance) / segmentLength
-                : 0f;
+            float t =
+                segmentLength > Mathf.Epsilon
+                    ? (distance - segmentStartDistance)
+                      / segmentLength
+                    : 0f;
 
             position =
                 Vector3.LerpUnclamped(
@@ -555,7 +713,9 @@ namespace SiegeSketch.Runtime.Squad
 
         private int FindSegmentIndex(float distance)
         {
-            for (int i = 0; i < cumulativeDistances.Count - 1; i++)
+            for (int i = 0;
+                 i < cumulativeDistances.Count - 1;
+                 i++)
             {
                 if (distance <= cumulativeDistances[i + 1])
                 {

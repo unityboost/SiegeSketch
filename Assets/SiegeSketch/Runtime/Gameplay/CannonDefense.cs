@@ -1,18 +1,20 @@
 using SiegeSketch.Runtime.Core;
+using SiegeSketch.Runtime.Squad;
 using UnityEngine;
 
 namespace SiegeSketch.Runtime.Gameplay
 {
     /// <summary>
-    /// Prototype 0 cannon targeting V3.
+    /// Prototype 0 cannon V4.
     ///
-    /// Rules:
-    /// - targeting is active only while the session state is Raid
-    /// - acquires the closest active soldier inside acquisitionRange
-    /// - keeps a locked target until it leaves retainRange
-    /// - only searches for a new target when the current one becomes invalid
+    /// Current scope:
+    /// - targets only during Raid
+    /// - acquires at 4.5 units
+    /// - keeps target until 5.25 units
+    /// - fires every 1.3 seconds
+    /// - deals 35 damage directly to the targeted SoldierAgent
     ///
-    /// No projectile, damage or firing cooldown yet.
+    /// Projectile visuals, muzzle flash and turret rotation come later.
     /// </summary>
     public sealed class CannonDefense : MonoBehaviour
     {
@@ -24,15 +26,24 @@ namespace SiegeSketch.Runtime.Gameplay
         [SerializeField, Min(0.1f)] private float acquisitionRange = 4.5f;
         [SerializeField, Min(0.1f)] private float retainRange = 5.25f;
 
+        [Header("Fire")]
+        [SerializeField, Min(0.1f)] private float damage = 35f;
+        [SerializeField, Min(0.05f)] private float fireCooldown = 1.3f;
+
         [Header("Debug")]
         [SerializeField] private bool logTargetChanges;
+        [SerializeField] private bool logShots = true;
 
         private Transform currentTarget;
+        private float nextFireTime;
 
         public Transform CurrentTarget => currentTarget;
         public bool HasTarget => currentTarget != null;
+
         public float AcquisitionRange => acquisitionRange;
         public float RetainRange => retainRange;
+        public float Damage => damage;
+        public float FireCooldown => fireCooldown;
 
         private void Awake()
         {
@@ -52,12 +63,12 @@ namespace SiegeSketch.Runtime.Gameplay
                 return;
             }
 
-            if (IsCurrentTargetValid())
+            if (!IsCurrentTargetValid())
             {
-                return;
+                SetTarget(FindBestTarget());
             }
 
-            SetTarget(FindBestTarget());
+            TryFire();
         }
 
         private bool IsRaidActive()
@@ -75,7 +86,17 @@ namespace SiegeSketch.Runtime.Gameplay
                 return false;
             }
 
-            Vector3 delta = currentTarget.position - transform.position;
+            SoldierAgent agent =
+                currentTarget.GetComponent<SoldierAgent>();
+
+            if (agent == null || agent.IsDead)
+            {
+                return false;
+            }
+
+            Vector3 delta =
+                currentTarget.position - transform.position;
+
             delta.y = 0f;
 
             return delta.sqrMagnitude <= retainRange * retainRange;
@@ -89,7 +110,8 @@ namespace SiegeSketch.Runtime.Gameplay
             }
 
             Transform bestTarget = null;
-            float bestSqrDistance = acquisitionRange * acquisitionRange;
+            float bestSqrDistance =
+                acquisitionRange * acquisitionRange;
 
             for (int i = 0; i < squadRoot.childCount; i++)
             {
@@ -100,10 +122,21 @@ namespace SiegeSketch.Runtime.Gameplay
                     continue;
                 }
 
-                Vector3 delta = soldier.position - transform.position;
+                SoldierAgent agent =
+                    soldier.GetComponent<SoldierAgent>();
+
+                if (agent == null || agent.IsDead)
+                {
+                    continue;
+                }
+
+                Vector3 delta =
+                    soldier.position - transform.position;
+
                 delta.y = 0f;
 
-                float sqrDistance = delta.sqrMagnitude;
+                float sqrDistance =
+                    delta.sqrMagnitude;
 
                 if (sqrDistance > bestSqrDistance)
                 {
@@ -115,6 +148,42 @@ namespace SiegeSketch.Runtime.Gameplay
             }
 
             return bestTarget;
+        }
+
+        private void TryFire()
+        {
+            if (currentTarget == null ||
+                Time.time < nextFireTime)
+            {
+                return;
+            }
+
+            SoldierAgent agent =
+                currentTarget.GetComponent<SoldierAgent>();
+
+            if (agent == null || agent.IsDead)
+            {
+                SetTarget(null);
+                return;
+            }
+
+            nextFireTime =
+                Time.time + fireCooldown;
+
+            if (logShots)
+            {
+                Debug.Log(
+                    $"[Siege Sketch] Cannon fires at {agent.name} for {damage:0} damage.",
+                    this);
+            }
+
+            bool killed =
+                agent.TakeDamage(damage);
+
+            if (killed)
+            {
+                SetTarget(null);
+            }
         }
 
         private void SetTarget(Transform newTarget)
@@ -146,17 +215,30 @@ namespace SiegeSketch.Runtime.Gameplay
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            acquisitionRange = Mathf.Max(0.1f, acquisitionRange);
-            retainRange = Mathf.Max(acquisitionRange, retainRange);
+            acquisitionRange =
+                Mathf.Max(0.1f, acquisitionRange);
+
+            retainRange =
+                Mathf.Max(acquisitionRange, retainRange);
+
+            damage =
+                Mathf.Max(0.1f, damage);
+
+            fireCooldown =
+                Mathf.Max(0.05f, fireCooldown);
         }
 
         private void OnDrawGizmosSelected()
         {
-            Gizmos.DrawWireSphere(transform.position, acquisitionRange);
+            Gizmos.DrawWireSphere(
+                transform.position,
+                acquisitionRange);
 
             if (currentTarget != null)
             {
-                Gizmos.DrawLine(transform.position, currentTarget.position);
+                Gizmos.DrawLine(
+                    transform.position,
+                    currentTarget.position);
             }
         }
 #endif

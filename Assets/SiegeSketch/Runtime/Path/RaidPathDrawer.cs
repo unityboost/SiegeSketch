@@ -222,17 +222,36 @@ namespace SiegeSketch.Runtime.Path
 
             Ray ray = gameplayCamera.ScreenPointToRay(screenPosition);
 
-            if (!Physics.Raycast(
-                    ray,
-                    out RaycastHit hit,
-                    rayDistance,
-                    groundMask,
-                    QueryTriggerInteraction.Ignore))
+            // P0 uses a flat gameplay floor.
+            // Project the pointer onto a mathematical horizontal plane instead
+            // of raycasting scene colliders. Otherwise walls, cannons, chests,
+            // etc. can become accidental path surfaces and inject elevated
+            // waypoints into the raid path.
+            float groundY =
+                startAnchor != null
+                    ? startAnchor.position.y
+                    : 0f;
+
+            Plane gameplayPlane =
+                new Plane(
+                    Vector3.up,
+                    new Vector3(0f, groundY, 0f));
+
+            if (!gameplayPlane.Raycast(ray, out float enter))
             {
                 return false;
             }
 
-            worldPoint = hit.point;
+            if (enter < 0f || enter > rayDistance)
+            {
+                return false;
+            }
+
+            worldPoint = ray.GetPoint(enter);
+
+            // Keep path data perfectly planar.
+            worldPoint.y = groundY;
+
             return true;
         }
 
