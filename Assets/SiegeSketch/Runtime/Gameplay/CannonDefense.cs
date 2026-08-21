@@ -5,16 +5,10 @@ using UnityEngine;
 namespace SiegeSketch.Runtime.Gameplay
 {
     /// <summary>
-    /// Prototype 0 cannon V4.
-    ///
-    /// Current scope:
-    /// - targets only during Raid
-    /// - acquires at 4.5 units
-    /// - keeps target until 5.25 units
-    /// - fires every 1.3 seconds
-    /// - deals 35 damage directly to the targeted SoldierAgent
-    ///
-    /// Projectile visuals, muzzle flash and turret rotation come later.
+    /// P0 cannon defense.
+    /// Stable target lock, graybox aiming and visible projectile damage.
+    /// The future Blender cannon can replace the visuals without changing
+    /// targeting/combat rules.
     /// </summary>
     public sealed class CannonDefense : MonoBehaviour
     {
@@ -26,12 +20,37 @@ namespace SiegeSketch.Runtime.Gameplay
         [SerializeField, Min(0.1f)] private float acquisitionRange = 4.5f;
         [SerializeField, Min(0.1f)] private float retainRange = 5.25f;
 
-        [Header("Fire")]
-        [SerializeField, Min(0.1f)] private float damage = 35f;
+        [Header("Combat")]
+        [SerializeField, Min(0f)] private float damage = 35f;
         [SerializeField, Min(0.05f)] private float fireCooldown = 1.3f;
 
+        [Header("Graybox Aim")]
+        [Tooltip("Optional. Auto-finds a child named Turret if left empty.")]
+        [SerializeField] private Transform turretTransform;
+
+        [Tooltip("Optional. Auto-finds a child named Barrel if left empty.")]
+        [SerializeField] private Transform barrelTransform;
+
+        [Tooltip("Optional. Auto-finds a child named Muzzle if present.")]
+        [SerializeField] private Transform muzzleTransform;
+
+        [Tooltip("Maximum horizontal aiming speed for the graybox cannon.")]
+        [SerializeField, Min(1f)] private float aimTurnSpeed = 150f;
+
+        [Tooltip("Keep aiming horizontal during P0.")]
+        [SerializeField] private bool horizontalAimOnly = true;
+
+        [Header("Projectile")]
+        [SerializeField, Min(0.1f)] private float projectileSpeed = 10f;
+        [SerializeField, Min(0.03f)] private float projectileSize = 0.16f;
+        [SerializeField, Min(0.02f)] private float projectileHitRadius = 0.16f;
+        [SerializeField, Min(0.03f)] private float impactFlashDuration = 0.12f;
+        [SerializeField, Min(0f)] private float muzzleForwardOffset = 0.72f;
+        [SerializeField] private Color projectileColor =
+            new Color(1f, 0.48f, 0.08f, 1f);
+
         [Header("Debug")]
-        [SerializeField] private bool logTargetChanges;
+        [SerializeField] private bool logTargetChanges = true;
         [SerializeField] private bool logShots = true;
 
         private Transform currentTarget;
@@ -40,114 +59,187 @@ namespace SiegeSketch.Runtime.Gameplay
         public Transform CurrentTarget => currentTarget;
         public bool HasTarget => currentTarget != null;
 
-        public float AcquisitionRange => acquisitionRange;
-        public float RetainRange => retainRange;
-        public float Damage => damage;
-        public float FireCooldown => fireCooldown;
-
         private void Awake()
         {
-            if (sessionManager == null)
-            {
-                sessionManager = FindObjectOfType<RaidSessionManager>();
-            }
-
-            retainRange = Mathf.Max(acquisitionRange, retainRange);
+            AutoResolveVisualParts();
         }
 
         private void Update()
         {
-            if (!IsRaidActive())
+            if (sessionManager == null ||
+                sessionManager.CurrentState != RaidSessionManager.RaidState.Raid)
             {
                 SetTarget(null);
                 return;
             }
 
-            if (!IsCurrentTargetValid())
+            ValidateOrAcquireTarget();
+
+            if (currentTarget == null)
             {
-                SetTarget(FindBestTarget());
+                return;
             }
 
+            UpdateAim();
             TryFire();
         }
 
-        private bool IsRaidActive()
+        private void AutoResolveVisualParts()
         {
-            return sessionManager != null &&
-                   sessionManager.CurrentState ==
-                   RaidSessionManager.RaidState.Raid;
-        }
-
-        private bool IsCurrentTargetValid()
-        {
-            if (currentTarget == null ||
-                !currentTarget.gameObject.activeInHierarchy)
+            if (turretTransform == null)
             {
-                return false;
+                turretTransform = FindDeepChild(transform, "Turret");
             }
 
-            SoldierAgent agent =
-                currentTarget.GetComponent<SoldierAgent>();
-
-            if (agent == null || agent.IsDead)
+            if (barrelTransform == null)
             {
-                return false;
+                barrelTransform = FindDeepChild(transform, "Barrel");
             }
 
-            Vector3 delta =
-                currentTarget.position - transform.position;
-
-            delta.y = 0f;
-
-            return delta.sqrMagnitude <= retainRange * retainRange;
+            if (muzzleTransform == null)
+            {
+                muzzleTransform = FindDeepChild(transform, "Muzzle");
+            }
         }
 
-        private Transform FindBestTarget()
+        private void ValidateOrAcquireTarget()
+        {
+            if (currentTarget != null)
+            {
+                SoldierAgent currentAgent =
+                    currentTarget.GetComponent<SoldierAgent>();
+
+                bool valid =
+                    currentTarget.gameObject.activeInHierarchy &&
+                    currentAgent != null &&
+                    !currentAgent.IsDead &&
+                    HorizontalDistance(
+                        transform.position,
+                        currentTarget.position) <= retainRange;
+
+                if (valid)
+                {
+                    return;
+                }
+
+                SetTarget(null);
+            }
+
+            Transform bestTarget =
+                FindClosestValidTarget(acquisitionRange);
+
+            if (bestTarget != null)
+            {
+                SetTarget(bestTarget);
+            }
+        }
+
+        private Transform FindClosestValidTarget(float range)
         {
             if (squadRoot == null)
             {
                 return null;
             }
 
-            Transform bestTarget = null;
-            float bestSqrDistance =
-                acquisitionRange * acquisitionRange;
+            Transform best = null;
+            float bestSqrDistance = range * range;
 
-            for (int i = 0; i < squadRoot.childCount; i++)
+            SoldierAgent[] agents =
+                squadRoot.GetComponentsInChildren<SoldierAgent>(true);
+
+            for (int i = 0; i < agents.Length; i++)
             {
-                Transform soldier = squadRoot.GetChild(i);
+                SoldierAgent agent = agents[i];
 
-                if (!soldier.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                SoldierAgent agent =
-                    soldier.GetComponent<SoldierAgent>();
-
-                if (agent == null || agent.IsDead)
+                if (agent == null ||
+                    agent.IsDead ||
+                    !agent.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
 
                 Vector3 delta =
-                    soldier.position - transform.position;
+                    agent.transform.position - transform.position;
 
                 delta.y = 0f;
 
-                float sqrDistance =
-                    delta.sqrMagnitude;
+                float sqrDistance = delta.sqrMagnitude;
 
-                if (sqrDistance > bestSqrDistance)
+                if (sqrDistance <= bestSqrDistance)
                 {
-                    continue;
+                    bestSqrDistance = sqrDistance;
+                    best = agent.transform;
                 }
-
-                bestSqrDistance = sqrDistance;
-                bestTarget = soldier;
             }
 
-            return bestTarget;
+            return best;
+        }
+
+        private void UpdateAim()
+        {
+            AutoResolveVisualParts();
+
+            Transform primary =
+                turretTransform != null
+                    ? turretTransform
+                    : barrelTransform;
+
+            if (primary == null ||
+                currentTarget == null)
+            {
+                return;
+            }
+
+            Vector3 aimDirection =
+                currentTarget.position - primary.position;
+
+            if (horizontalAimOnly)
+            {
+                aimDirection.y = 0f;
+            }
+
+            if (aimDirection.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            Quaternion targetRotation =
+                Quaternion.LookRotation(
+                    aimDirection.normalized,
+                    Vector3.up);
+
+            primary.rotation =
+                Quaternion.RotateTowards(
+                    primary.rotation,
+                    targetRotation,
+                    aimTurnSpeed * Time.deltaTime);
+
+            if (barrelTransform != null &&
+                barrelTransform != primary &&
+                !barrelTransform.IsChildOf(primary))
+            {
+                Vector3 barrelDirection =
+                    currentTarget.position - barrelTransform.position;
+
+                if (horizontalAimOnly)
+                {
+                    barrelDirection.y = 0f;
+                }
+
+                if (barrelDirection.sqrMagnitude > 0.0001f)
+                {
+                    Quaternion barrelTargetRotation =
+                        Quaternion.LookRotation(
+                            barrelDirection.normalized,
+                            Vector3.up);
+
+                    barrelTransform.rotation =
+                        Quaternion.RotateTowards(
+                            barrelTransform.rotation,
+                            barrelTargetRotation,
+                            aimTurnSpeed * Time.deltaTime);
+                }
+            }
         }
 
         private void TryFire()
@@ -161,7 +253,9 @@ namespace SiegeSketch.Runtime.Gameplay
             SoldierAgent agent =
                 currentTarget.GetComponent<SoldierAgent>();
 
-            if (agent == null || agent.IsDead)
+            if (agent == null ||
+                agent.IsDead ||
+                !currentTarget.gameObject.activeInHierarchy)
             {
                 SetTarget(null);
                 return;
@@ -173,74 +267,236 @@ namespace SiegeSketch.Runtime.Gameplay
             if (logShots)
             {
                 Debug.Log(
-                    $"[Siege Sketch] Cannon fires at {agent.name} for {damage:0} damage.",
+                    "[Siege Sketch] Cannon launches projectile at " +
+                    currentTarget.name +
+                    " for " +
+                    damage +
+                    " damage.",
                     this);
             }
 
-            bool killed =
-                agent.TakeDamage(damage);
+            LaunchProjectile(currentTarget);
+        }
 
-            if (killed)
+        private void LaunchProjectile(Transform target)
+        {
+            AutoResolveVisualParts();
+
+            Vector3 spawnPosition = GetMuzzlePosition();
+            Quaternion spawnRotation = GetMuzzleRotation(target, spawnPosition);
+
+            GameObject projectile =
+                GameObject.CreatePrimitive(PrimitiveType.Sphere);
+
+            projectile.name = "CannonProjectile";
+            projectile.transform.position = spawnPosition;
+            projectile.transform.rotation = spawnRotation;
+            projectile.transform.localScale =
+                Vector3.one * projectileSize;
+
+            Collider collider =
+                projectile.GetComponent<Collider>();
+
+            if (collider != null)
             {
-                SetTarget(null);
+                Destroy(collider);
             }
+
+            Renderer renderer =
+                projectile.GetComponent<Renderer>();
+
+            Material projectileMaterial =
+                CreateProjectileMaterial();
+
+            if (renderer != null &&
+                projectileMaterial != null)
+            {
+                renderer.material = projectileMaterial;
+            }
+
+            TrailRenderer trail =
+                projectile.AddComponent<TrailRenderer>();
+
+            trail.time = 0.16f;
+            trail.startWidth = projectileSize * 0.72f;
+            trail.endWidth = projectileSize * 0.08f;
+            trail.minVertexDistance = 0.03f;
+            trail.shadowCastingMode =
+                UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+
+            if (projectileMaterial != null)
+            {
+                trail.material = projectileMaterial;
+            }
+
+            CannonProjectile projectileLogic =
+                projectile.AddComponent<CannonProjectile>();
+
+            projectileLogic.Initialize(
+                target,
+                damage,
+                projectileSpeed,
+                projectileHitRadius,
+                impactFlashDuration);
+        }
+
+        private Vector3 GetMuzzlePosition()
+        {
+            if (muzzleTransform != null)
+            {
+                return muzzleTransform.position;
+            }
+
+            if (barrelTransform != null)
+            {
+                return
+                    barrelTransform.position +
+                    barrelTransform.forward * muzzleForwardOffset;
+            }
+
+            if (turretTransform != null)
+            {
+                return
+                    turretTransform.position +
+                    turretTransform.forward * muzzleForwardOffset;
+            }
+
+            return
+                transform.position +
+                transform.forward * muzzleForwardOffset +
+                Vector3.up * 0.5f;
+        }
+
+        private Quaternion GetMuzzleRotation(
+            Transform target,
+            Vector3 spawnPosition)
+        {
+            Vector3 direction =
+                target.position + Vector3.up * 0.35f - spawnPosition;
+
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                return transform.rotation;
+            }
+
+            return Quaternion.LookRotation(
+                direction.normalized,
+                Vector3.up);
+        }
+
+        private Material CreateProjectileMaterial()
+        {
+            Shader shader =
+                Shader.Find("Universal Render Pipeline/Unlit");
+
+            if (shader == null)
+            {
+                shader =
+                    Shader.Find("Universal Render Pipeline/Lit");
+            }
+
+            if (shader == null)
+            {
+                shader = Shader.Find("Standard");
+            }
+
+            if (shader == null)
+            {
+                return null;
+            }
+
+            Material material =
+                new Material(shader);
+
+            material.name =
+                "CannonProjectile_RuntimeMaterial";
+
+            if (material.HasProperty("_BaseColor"))
+            {
+                material.SetColor(
+                    "_BaseColor",
+                    projectileColor);
+            }
+
+            if (material.HasProperty("_Color"))
+            {
+                material.SetColor(
+                    "_Color",
+                    projectileColor);
+            }
+
+            material.color = projectileColor;
+
+            return material;
         }
 
         private void SetTarget(Transform newTarget)
         {
-            if (newTarget == currentTarget)
+            if (currentTarget == newTarget)
             {
                 return;
+            }
+
+            if (logTargetChanges &&
+                currentTarget != null)
+            {
+                Debug.Log(
+                    "[Siege Sketch] Cannon target lost.",
+                    this);
             }
 
             currentTarget = newTarget;
 
-            if (!logTargetChanges)
+            if (logTargetChanges &&
+                currentTarget != null)
             {
-                return;
-            }
-
-            Debug.Log(
-                currentTarget != null
-                    ? $"[Siege Sketch] Cannon target acquired: {currentTarget.name}"
-                    : "[Siege Sketch] Cannon target lost.",
-                this);
-        }
-
-        public void SetSquadRoot(Transform value)
-        {
-            squadRoot = value;
-        }
-
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            acquisitionRange =
-                Mathf.Max(0.1f, acquisitionRange);
-
-            retainRange =
-                Mathf.Max(acquisitionRange, retainRange);
-
-            damage =
-                Mathf.Max(0.1f, damage);
-
-            fireCooldown =
-                Mathf.Max(0.05f, fireCooldown);
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.DrawWireSphere(
-                transform.position,
-                acquisitionRange);
-
-            if (currentTarget != null)
-            {
-                Gizmos.DrawLine(
-                    transform.position,
-                    currentTarget.position);
+                Debug.Log(
+                    "[Siege Sketch] Cannon target acquired: " +
+                    currentTarget.name,
+                    this);
             }
         }
-#endif
+
+        private static float HorizontalDistance(
+            Vector3 a,
+            Vector3 b)
+        {
+            Vector3 delta = b - a;
+            delta.y = 0f;
+            return delta.magnitude;
+        }
+
+        private static Transform FindDeepChild(
+            Transform root,
+            string childName)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform child = root.GetChild(i);
+
+                if (child.name == childName)
+                {
+                    return child;
+                }
+
+                Transform nested =
+                    FindDeepChild(
+                        child,
+                        childName);
+
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
     }
 }

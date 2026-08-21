@@ -1,16 +1,19 @@
 using SiegeSketch.Runtime.Core;
+using SiegeSketch.Runtime.Squad;
 using UnityEngine;
 
 namespace SiegeSketch.Runtime.Gameplay
 {
     /// <summary>
-    /// Prototype 0 objective.
+    /// P0 treasure chest V2 - physical capture.
     ///
-    /// The chest is reached when at least one living/active soldier enters
-    /// the capture radius while the session is in Raid state.
+    /// Victory is triggered when any living soldier physically reaches the
+    /// chest area. If a chest collider exists, distance is measured from the
+    /// soldier to the collider surface (ClosestPoint), not to the chest pivot.
     ///
-    /// P0 uses a simple distance check rather than physics triggers so the
-    /// graybox soldiers do not need colliders or rigidbodies.
+    /// This avoids a mismatch with the path GoalZone / auto-lock system where
+    /// the squad can visibly touch the chest while remaining too far from the
+    /// chest transform center.
     /// </summary>
     public sealed class TreasureChest : MonoBehaviour
     {
@@ -18,89 +21,135 @@ namespace SiegeSketch.Runtime.Gameplay
         [SerializeField] private RaidSessionManager sessionManager;
         [SerializeField] private Transform squadRoot;
 
-        [Header("Objective")]
-        [SerializeField, Min(0.1f)] private float captureRadius = 0.85f;
+        [Tooltip("Optional. Auto-resolved from this object/children if empty.")]
+        [SerializeField] private Collider chestCollider;
 
-        private bool reached;
+        [Header("Capture")]
+        [Tooltip("Extra horizontal tolerance around the chest collider surface.")]
+        [SerializeField, Min(0.05f)] private float capturePadding = 0.32f;
 
-        public bool Reached => reached;
-        public float CaptureRadius => captureRadius;
+        [Tooltip("Fallback radius used only if the chest has no collider.")]
+        [SerializeField, Min(0.1f)] private float fallbackCaptureRadius = 0.90f;
 
-        private void OnEnable()
+        [Header("Debug")]
+        [SerializeField] private bool logVictory = true;
+
+        private bool captured;
+
+        public bool IsCaptured => captured;
+
+        private void Awake()
         {
-            if (sessionManager == null)
-            {
-                return;
-            }
-
-            sessionManager.RaidReset += HandleRaidReset;
-        }
-
-        private void OnDisable()
-        {
-            if (sessionManager == null)
-            {
-                return;
-            }
-
-            sessionManager.RaidReset -= HandleRaidReset;
+            ResolveCollider();
         }
 
         private void Update()
         {
-            if (reached ||
+            if (captured ||
                 sessionManager == null ||
-                squadRoot == null ||
-                sessionManager.CurrentState != RaidSessionManager.RaidState.Raid)
+                squadRoot == null)
             {
                 return;
             }
 
-            for (int i = 0; i < squadRoot.childCount; i++)
+            if (sessionManager.CurrentState !=
+                RaidSessionManager.RaidState.Raid)
             {
-                Transform soldier = squadRoot.GetChild(i);
+                return;
+            }
 
-                if (!soldier.gameObject.activeInHierarchy)
+            ResolveCollider();
+
+            SoldierAgent[] agents =
+                squadRoot.GetComponentsInChildren<SoldierAgent>(true);
+
+            for (int i = 0; i < agents.Length; i++)
+            {
+                SoldierAgent agent = agents[i];
+
+                if (agent == null ||
+                    agent.IsDead ||
+                    !agent.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
 
-                Vector3 delta = soldier.position - transform.position;
-                delta.y = 0f;
-
-                if (delta.sqrMagnitude <= captureRadius * captureRadius)
+                if (!HasReachedChest(agent.transform.position))
                 {
-                    ReachChest();
-                    return;
+                    continue;
                 }
+
+                captured = true;
+
+                if (logVictory)
+                {
+                    Debug.Log(
+                        "[Siege Sketch] Treasure chest physically reached by " +
+                        agent.name +
+                        " -> VICTORY.",
+                        this);
+                }
+
+                sessionManager.FinishRaid(true);
+                return;
             }
         }
 
-        private void ReachChest()
+        public void ResetChest()
         {
-            if (reached)
+            captured = false;
+        }
+
+        private bool HasReachedChest(Vector3 soldierPosition)
+        {
+            if (chestCollider != null &&
+                chestCollider.enabled &&
+                chestCollider.gameObject.activeInHierarchy)
+            {
+                Vector3 closest =
+                    chestCollider.ClosestPoint(soldierPosition);
+
+                Vector3 delta =
+                    soldierPosition - closest;
+
+                // P0 gameplay is planar: ignore model/pivot height.
+                delta.y = 0f;
+
+                return delta.sqrMagnitude <=
+                    capturePadding * capturePadding;
+            }
+
+            Vector3 fallbackDelta =
+                soldierPosition - transform.position;
+
+            fallbackDelta.y = 0f;
+
+            return fallbackDelta.sqrMagnitude <=
+                fallbackCaptureRadius * fallbackCaptureRadius;
+        }
+
+        private void ResolveCollider()
+        {
+            if (chestCollider != null)
             {
                 return;
             }
 
-            reached = true;
+            chestCollider = GetComponent<Collider>();
 
-            Debug.Log(
-                "[Siege Sketch] Treasure chest reached -> VICTORY.",
-                this);
-
-            sessionManager.FinishRaid(true);
-        }
-
-        private void HandleRaidReset()
-        {
-            reached = false;
+            if (chestCollider == null)
+            {
+                chestCollider =
+                    GetComponentInChildren<Collider>(true);
+            }
         }
 
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
-            Gizmos.DrawWireSphere(transform.position, captureRadius);
+            Gizmos.DrawWireSphere(
+                transform.position,
+                fallbackCaptureRadius);
         }
 #endif
     }

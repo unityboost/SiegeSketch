@@ -1,138 +1,315 @@
-using System;
 using System.Collections.Generic;
 using SiegeSketch.Runtime.Core;
+using SiegeSketch.Runtime.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace SiegeSketch.Runtime.Path
 {
     /// <summary>
-    /// Prototype 0 path drawing:
-    /// pointer input -> ground projection -> sampled world points -> LineRenderer preview.
+    /// Raid path drawing V2.5 - Auto Lock on Goal.
     ///
-    /// For P0-A, a path is considered valid when:
-    /// - drawing started inside the start anchor radius
-    /// - at least two sampled points exist
+    /// Validation:
+    /// - starts in StartZone
+    /// - stays inside the playable camera viewport
+    /// - stays within the gameplay path budget
+    /// - endpoint reaches the chest GoalZone
     ///
-    /// More advanced validation (endpoint/chest, obstacles, etc.) will be added later.
+    /// UX:
+    /// - RED while invalid
+    /// - as soon as the endpoint becomes valid in the GoalZone:
+    ///     * line turns GREEN
+    ///     * final endpoint is secured
+    ///     * drawing is immediately locked
+    ///     * path is validated without waiting for physical pointer release
+    /// - continued finger/mouse movement is ignored until a new draw begins
     /// </summary>
-    [RequireComponent(typeof(LineRenderer))]
     public sealed class RaidPathDrawer : MonoBehaviour
     {
         [Header("References")]
+        [SerializeField] private RaidSessionManager sessionManager;
         [SerializeField] private Camera gameplayCamera;
         [SerializeField] private Transform startAnchor;
-        [SerializeField] private RaidSessionManager sessionManager;
+        [SerializeField] private LineRenderer lineRenderer;
 
-        [Header("Ground Projection")]
-        [SerializeField] private LayerMask groundMask = ~0;
-        [SerializeField] private float rayDistance = 250f;
+        [Header("Goal Validation")]
+        [SerializeField] private Transform goalTransform;
+        [SerializeField, Min(0.1f)] private float goalRadius = 0.55f;
+
+        [Header("Playable Screen Bounds")]
+        [SerializeField, Range(0f, 0.20f)] private float viewportMargin = 0.035f;
 
         [Header("Drawing")]
-        [SerializeField, Min(0.05f)] private float startRadius = 1.25f;
-        [SerializeField, Min(0.01f)] private float minimumPointDistance = 0.20f;
-        [SerializeField, Min(1f)] private float maximumPathLength = 40f;
+        [SerializeField, Min(0.1f)] private float startRadius = 0.90f;
+        [SerializeField, Min(0.02f)] private float minimumPointDistance = 0.12f;
+        [SerializeField, Min(1f)] private float maxPathLength = 60f;
+        [SerializeField, Min(1f)] private float hardDrawingSafetyLimit = 120f;
+        [SerializeField, Min(1f)] private float rayDistance = 200f;
 
-        [Header("Preview")]
-        [SerializeField, Min(0.01f)] private float lineWidth = 0.18f;
-        [SerializeField] private float lineYOffset = 0.04f;
+        [Header("Path Feedback")]
+        [SerializeField] private Color invalidPathColor =
+            new Color(0.95f, 0.12f, 0.10f, 1f);
 
-        private readonly List<Vector3> sampledPoints = new List<Vector3>();
-        private readonly RaidPathData pathData = new RaidPathData();
+        [SerializeField] private Color validPathColor =
+            new Color(0.10f, 0.90f, 0.22f, 1f);
 
-        private LineRenderer lineRenderer;
+        [SerializeField, Range(0.01f, 0.25f)] private float lineVisualHeight = 0.075f;
+        [SerializeField, Range(0.02f, 0.20f)] private float lineWidth = 0.065f;
+
+        [Header("Debug")]
+        [SerializeField] private bool logValidationChanges = false;
+
+        private readonly List<Vector3> workingPoints =
+            new List<Vector3>();
+
+        private readonly RaidPathData pathData =
+            new RaidPathData();
+
         private bool isDrawing;
-        private float sampledLength;
+        private bool startedInsideStartZone;
+        private bool currentPathValid;
+        private bool pathStayedInsidePlayableArea;
+        private bool pathLocked;
+        private float workingLength;
 
         public RaidPathData PathData => pathData;
         public bool IsDrawing => isDrawing;
-        public bool HasValidPath => pathData.HasPath;
-
-        public event Action<RaidPathData> PathChanged;
-        public event Action<RaidPathData> PathCompleted;
+        public bool CurrentPathValid => currentPathValid;
+        public bool IsPathLocked => pathLocked;
+        public Transform GoalTransform => goalTransform;
+        public float WorkingLength => workingLength;
+        public float MaxPathLength => maxPathLength;
+        public float RemainingPathLength => Mathf.Max(0f, maxPathLength - workingLength);
+        public bool IsOverPathBudget => workingLength > maxPathLength + 0.0001f;
+        public bool PathStayedInsidePlayableArea => pathStayedInsidePlayableArea;
 
         private void Awake()
         {
-            lineRenderer = GetComponent<LineRenderer>();
+            hardDrawingSafetyLimit =
+                Mathf.Max(hardDrawingSafetyLimit, maxPathLength);
+
+            AutoResolveReferences();
             ConfigureLineRenderer();
 
-            if (gameplayCamera == null)
+            if (lineRenderer != null)
             {
-                gameplayCamera = Camera.main;
+                lineRenderer.positionCount = 0;
+                ApplyLineColor(false);
             }
-
-            ClearPath(false);
         }
 
         private void Update()
         {
-            if (!CanAcceptDrawingInput())
-            {
-                return;
-            }
-
             Pointer pointer = Pointer.current;
+
             if (pointer == null)
             {
                 return;
             }
 
+            Vector2 screenPosition =
+                pointer.position.ReadValue();
+
             if (pointer.press.wasPressedThisFrame)
             {
-                TryBeginPath(pointer.position.ReadValue());
+                TryBeginDrawing(screenPosition);
             }
 
             if (isDrawing && pointer.press.isPressed)
             {
-                ContinuePath(pointer.position.ReadValue());
+                ContinueDrawing(screenPosition);
             }
 
             if (isDrawing && pointer.press.wasReleasedThisFrame)
             {
-                CompletePath();
+                EndDrawing(screenPosition);
             }
         }
 
-        public void ClearPath()
+        private void AutoResolveReferences()
         {
-            ClearPath(true);
-        }
-
-        private bool CanAcceptDrawingInput()
-        {
-            if (sessionManager == null)
+            if (gameplayCamera == null)
             {
-                return true;
+                gameplayCamera = Camera.main;
             }
 
-            return sessionManager.IsPlanning;
+            if (goalTransform == null)
+            {
+                TreasureChest chest =
+                    FindObjectOfType<TreasureChest>();
+
+                if (chest != null)
+                {
+                    goalTransform = chest.transform;
+                }
+            }
         }
 
-        private void TryBeginPath(Vector2 screenPosition)
+        private void ConfigureLineRenderer()
         {
-            if (!TryProjectToGround(screenPosition, out Vector3 worldPoint))
+            if (lineRenderer == null)
             {
                 return;
             }
 
-            if (startAnchor != null)
-            {
-                Vector3 flattenedDelta = worldPoint - startAnchor.position;
-                flattenedDelta.y = 0f;
+            lineRenderer.enabled = true;
+            lineRenderer.useWorldSpace = true;
+            lineRenderer.loop = false;
+            lineRenderer.widthCurve =
+                AnimationCurve.Linear(0f, 1f, 1f, 1f);
+            lineRenderer.widthMultiplier = lineWidth;
+            lineRenderer.numCornerVertices = 8;
+            lineRenderer.numCapVertices = 8;
+            lineRenderer.alignment = LineAlignment.View;
+            lineRenderer.textureMode = LineTextureMode.Stretch;
+        }
 
-                if (flattenedDelta.sqrMagnitude > startRadius * startRadius)
-                {
-                    return;
-                }
+        private void TryBeginDrawing(Vector2 screenPosition)
+        {
+            // V2.5.1 LOCK GUARD:
+            // Once a route is auto-locked/validated, no pointer press is allowed
+            // to start a new route until the raid/session is reset.
+            //
+            // This is essential because the RAID button overlaps the StartZone
+            // in screen space in the current P0 layout. Without this guard,
+            // pressing RAID can be interpreted by RaidPathDrawer first as a new
+            // path start, which clears PathData and sends Planning immediately
+            // before the UI button calls TryStartRaid().
+            if (pathLocked)
+            {
+                return;
             }
 
-            sampledPoints.Clear();
-            sampledLength = 0f;
-            pathData.Clear();
+            if (sessionManager != null &&
+                sessionManager.CurrentState !=
+                RaidSessionManager.RaidState.Planning)
+            {
+                return;
+            }
 
-            AddPoint(worldPoint);
+            AutoResolveReferences();
+            ConfigureLineRenderer();
+
+            if (!TryProjectToGround(
+                    screenPosition,
+                    out Vector3 worldPoint))
+            {
+                return;
+            }
+
+            bool insideStart =
+                startAnchor != null &&
+                HorizontalDistance(
+                    worldPoint,
+                    startAnchor.position) <= startRadius;
+
+            if (!insideStart)
+            {
+                return;
+            }
 
             isDrawing = true;
+            pathLocked = false;
+            startedInsideStartZone = true;
+            currentPathValid = false;
+            pathStayedInsidePlayableArea =
+                IsInsidePlayableViewport(worldPoint);
+            workingLength = 0f;
+
+            workingPoints.Clear();
+            workingPoints.Add(worldPoint);
+            pathData.Clear();
+
+            if (sessionManager != null)
+            {
+                sessionManager.NotifyPathInvalidated();
+            }
+
+            if (lineRenderer != null)
+            {
+                lineRenderer.positionCount = 1;
+                SetRenderedPoint(0, worldPoint);
+                ApplyLineColor(false);
+            }
+        }
+
+        private void ContinueDrawing(Vector2 screenPosition)
+        {
+            if (!TryProjectToGround(
+                    screenPosition,
+                    out Vector3 worldPoint))
+            {
+                pathStayedInsidePlayableArea = false;
+                SetValidity(false);
+                return;
+            }
+
+            if (!IsInsidePlayableViewport(worldPoint))
+            {
+                pathStayedInsidePlayableArea = false;
+            }
+
+            if (workingPoints.Count == 0)
+            {
+                return;
+            }
+
+            Vector3 lastPoint =
+                workingPoints[workingPoints.Count - 1];
+
+            float segmentLength =
+                Vector3.Distance(lastPoint, worldPoint);
+
+            if (segmentLength >= minimumPointDistance)
+            {
+                TryAppendPoint(worldPoint, segmentLength);
+            }
+
+            EvaluateAndDisplayValidity(worldPoint);
+
+            // AUTO-LOCK:
+            // The instant the route becomes green/valid, secure the actual
+            // endpoint under the pointer and stop sampling the touch/mouse.
+            if (currentPathValid)
+            {
+                LockPathAtGoal(worldPoint);
+            }
+        }
+
+        private void EndDrawing(Vector2 screenPosition)
+        {
+            // Normally a valid route never reaches this method anymore because
+            // V2.5 auto-locks as soon as it enters the GoalZone.
+            if (TryProjectToGround(
+                    screenPosition,
+                    out Vector3 releasePoint))
+            {
+                if (!IsInsidePlayableViewport(releasePoint))
+                {
+                    pathStayedInsidePlayableArea = false;
+                }
+
+                AppendFinalEndpointIfNeeded(releasePoint);
+                EvaluateAndDisplayValidity(releasePoint);
+            }
+            else
+            {
+                pathStayedInsidePlayableArea = false;
+                SetValidity(false);
+            }
+
+            if (currentPathValid)
+            {
+                LockPathAtGoal(
+                    workingPoints.Count > 0
+                        ? workingPoints[workingPoints.Count - 1]
+                        : Vector3.zero);
+                return;
+            }
+
+            isDrawing = false;
+            pathLocked = false;
+            pathData.Clear();
 
             if (sessionManager != null)
             {
@@ -140,78 +317,228 @@ namespace SiegeSketch.Runtime.Path
             }
         }
 
-        private void ContinuePath(Vector2 screenPosition)
+        private void LockPathAtGoal(Vector3 exactEndpoint)
         {
-            if (!TryProjectToGround(screenPosition, out Vector3 worldPoint))
+            if (pathLocked)
             {
                 return;
             }
 
-            if (sampledPoints.Count == 0)
-            {
-                AddPoint(worldPoint);
-                return;
-            }
+            AppendFinalEndpointIfNeeded(exactEndpoint);
+            EvaluateAndDisplayValidity(exactEndpoint);
 
-            Vector3 previous = sampledPoints[sampledPoints.Count - 1];
-            float segmentLength = Vector3.Distance(previous, worldPoint);
-
-            if (segmentLength < minimumPointDistance)
+            if (!currentPathValid)
             {
                 return;
             }
 
-            float remainingLength = maximumPathLength - sampledLength;
-            if (remainingLength <= 0f)
-            {
-                return;
-            }
-
-            if (segmentLength > remainingLength)
-            {
-                Vector3 direction = (worldPoint - previous).normalized;
-                worldPoint = previous + direction * remainingLength;
-            }
-
-            AddPoint(worldPoint);
-        }
-
-        private void CompletePath()
-        {
+            pathLocked = true;
             isDrawing = false;
 
-            pathData.SetWaypoints(sampledPoints);
+            pathData.SetWaypoints(workingPoints);
+            ApplyLineColor(true);
 
-            if (pathData.HasPath)
+            if (sessionManager != null)
             {
-                sessionManager?.NotifyPathValidated();
-                PathCompleted?.Invoke(pathData);
-            }
-            else
-            {
-                sessionManager?.NotifyPathInvalidated();
+                sessionManager.NotifyPathValidated();
             }
 
-            PathChanged?.Invoke(pathData);
+            if (logValidationChanges)
+            {
+                Debug.Log(
+                    "[Siege Sketch] Path AUTO-LOCKED on GoalZone.",
+                    this);
+            }
         }
 
-        private void AddPoint(Vector3 worldPoint)
+        private void AppendFinalEndpointIfNeeded(Vector3 endpoint)
         {
-            if (sampledPoints.Count > 0)
+            if (workingPoints.Count == 0)
             {
-                sampledLength += Vector3.Distance(
-                    sampledPoints[sampledPoints.Count - 1],
-                    worldPoint);
+                return;
             }
 
-            sampledPoints.Add(worldPoint);
-            pathData.SetWaypoints(sampledPoints);
+            Vector3 lastPoint =
+                workingPoints[workingPoints.Count - 1];
 
-            RefreshLine();
-            PathChanged?.Invoke(pathData);
+            float segmentLength =
+                Vector3.Distance(lastPoint, endpoint);
+
+            if (segmentLength <= 0.001f)
+            {
+                return;
+            }
+
+            if (workingLength + segmentLength >
+                hardDrawingSafetyLimit)
+            {
+                return;
+            }
+
+            workingLength += segmentLength;
+            workingPoints.Add(endpoint);
+
+            if (lineRenderer != null)
+            {
+                lineRenderer.positionCount =
+                    workingPoints.Count;
+
+                SetRenderedPoint(
+                    workingPoints.Count - 1,
+                    endpoint);
+            }
         }
 
-        private bool TryProjectToGround(Vector2 screenPosition, out Vector3 worldPoint)
+        private void TryAppendPoint(
+            Vector3 point,
+            float segmentLength)
+        {
+            if (workingLength + segmentLength >
+                hardDrawingSafetyLimit)
+            {
+                SetValidity(false);
+                return;
+            }
+
+            workingLength += segmentLength;
+            workingPoints.Add(point);
+
+            if (lineRenderer != null)
+            {
+                lineRenderer.positionCount =
+                    workingPoints.Count;
+
+                SetRenderedPoint(
+                    workingPoints.Count - 1,
+                    point);
+            }
+        }
+
+        private void EvaluateAndDisplayValidity(
+            Vector3 currentEndpoint)
+        {
+            bool hasEnoughPoints =
+                workingPoints.Count >= 2;
+
+            bool withinGameplayBudget =
+                !IsOverPathBudget;
+
+            bool endpointInsideGoal =
+                IsInsideGoalZone(currentEndpoint);
+
+            bool endpointInsidePlayableArea =
+                IsInsidePlayableViewport(currentEndpoint);
+
+            bool valid =
+                startedInsideStartZone &&
+                hasEnoughPoints &&
+                withinGameplayBudget &&
+                pathStayedInsidePlayableArea &&
+                endpointInsidePlayableArea &&
+                endpointInsideGoal;
+
+            SetValidity(valid);
+        }
+
+        private void SetValidity(bool valid)
+        {
+            if (currentPathValid == valid)
+            {
+                ApplyLineColor(valid);
+                return;
+            }
+
+            currentPathValid = valid;
+            ApplyLineColor(valid);
+
+            if (logValidationChanges)
+            {
+                Debug.Log(
+                    valid
+                        ? "[Siege Sketch] Path feedback -> VALID (green)."
+                        : "[Siege Sketch] Path feedback -> INVALID (red).",
+                    this);
+            }
+        }
+
+        private void ApplyLineColor(bool valid)
+        {
+            if (lineRenderer == null)
+            {
+                return;
+            }
+
+            Color color =
+                valid
+                    ? validPathColor
+                    : invalidPathColor;
+
+            lineRenderer.startColor = color;
+            lineRenderer.endColor = color;
+        }
+
+        private void SetRenderedPoint(
+            int index,
+            Vector3 groundPoint)
+        {
+            if (lineRenderer == null)
+            {
+                return;
+            }
+
+            Vector3 visualPoint = groundPoint;
+            visualPoint.y += lineVisualHeight;
+
+            lineRenderer.SetPosition(index, visualPoint);
+        }
+
+        private bool IsInsideGoalZone(Vector3 point)
+        {
+            AutoResolveReferences();
+
+            if (goalTransform == null)
+            {
+                return false;
+            }
+
+            if (!IsInsidePlayableViewport(point))
+            {
+                return false;
+            }
+
+            return HorizontalDistance(
+                point,
+                goalTransform.position) <= goalRadius;
+        }
+
+        private bool IsInsidePlayableViewport(Vector3 worldPoint)
+        {
+            if (gameplayCamera == null)
+            {
+                return false;
+            }
+
+            Vector3 viewport =
+                gameplayCamera.WorldToViewportPoint(worldPoint);
+
+            if (viewport.z <= 0f)
+            {
+                return false;
+            }
+
+            float min = viewportMargin;
+            float max = 1f - viewportMargin;
+
+            return
+                viewport.x >= min &&
+                viewport.x <= max &&
+                viewport.y >= min &&
+                viewport.y <= max;
+        }
+
+        private bool TryProjectToGround(
+            Vector2 screenPosition,
+            out Vector3 worldPoint)
         {
             worldPoint = default;
 
@@ -220,13 +547,9 @@ namespace SiegeSketch.Runtime.Path
                 return false;
             }
 
-            Ray ray = gameplayCamera.ScreenPointToRay(screenPosition);
+            Ray ray =
+                gameplayCamera.ScreenPointToRay(screenPosition);
 
-            // P0 uses a flat gameplay floor.
-            // Project the pointer onto a mathematical horizontal plane instead
-            // of raycasting scene colliders. Otherwise walls, cannons, chests,
-            // etc. can become accidental path surfaces and inject elevated
-            // waypoints into the raid path.
             float groundY =
                 startAnchor != null
                     ? startAnchor.position.y
@@ -237,7 +560,9 @@ namespace SiegeSketch.Runtime.Path
                     Vector3.up,
                     new Vector3(0f, groundY, 0f));
 
-            if (!gameplayPlane.Raycast(ray, out float enter))
+            if (!gameplayPlane.Raycast(
+                    ray,
+                    out float enter))
             {
                 return false;
             }
@@ -248,70 +573,36 @@ namespace SiegeSketch.Runtime.Path
             }
 
             worldPoint = ray.GetPoint(enter);
-
-            // Keep path data perfectly planar.
             worldPoint.y = groundY;
 
             return true;
         }
 
-        private void RefreshLine()
+        private static float HorizontalDistance(
+            Vector3 a,
+            Vector3 b)
         {
-            if (lineRenderer == null)
-            {
-                return;
-            }
-
-            lineRenderer.positionCount = sampledPoints.Count;
-
-            for (int i = 0; i < sampledPoints.Count; i++)
-            {
-                Vector3 point = sampledPoints[i];
-                point.y += lineYOffset;
-                lineRenderer.SetPosition(i, point);
-            }
-        }
-
-        private void ClearPath(bool notify)
-        {
-            isDrawing = false;
-            sampledLength = 0f;
-
-            sampledPoints.Clear();
-            pathData.Clear();
-
-            if (lineRenderer != null)
-            {
-                lineRenderer.positionCount = 0;
-            }
-
-            sessionManager?.NotifyPathInvalidated();
-
-            if (notify)
-            {
-                PathChanged?.Invoke(pathData);
-            }
-        }
-
-        private void ConfigureLineRenderer()
-        {
-            lineRenderer.useWorldSpace = true;
-            lineRenderer.loop = false;
-            lineRenderer.widthMultiplier = lineWidth;
-            lineRenderer.numCapVertices = 6;
-            lineRenderer.numCornerVertices = 4;
-            lineRenderer.positionCount = 0;
+            Vector3 delta = b - a;
+            delta.y = 0f;
+            return delta.magnitude;
         }
 
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
-            if (startAnchor == null)
+            if (startAnchor != null)
             {
-                return;
+                Gizmos.DrawWireSphere(
+                    startAnchor.position,
+                    startRadius);
             }
 
-            Gizmos.DrawWireSphere(startAnchor.position, startRadius);
+            if (goalTransform != null)
+            {
+                Gizmos.DrawWireSphere(
+                    goalTransform.position,
+                    goalRadius);
+            }
         }
 #endif
     }
